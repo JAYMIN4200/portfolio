@@ -33,6 +33,10 @@ class LoginController extends Controller
 
             $request->session()->regenerate();
 
+            if ($user->last_login_at) {
+                $request->session()->put('previous_login_at', $user->last_login_at->toDateTimeString());
+            }
+
             $user->forceFill(['last_login_at' => now()])->save();
 
             return redirect()->intended(route('admin.dashboard'))->with('success', 'Welcome back! You have been logged in.');

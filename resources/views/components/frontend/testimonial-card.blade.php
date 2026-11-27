@@ -1,6 +1,6 @@
 @props(['testimonial'])
 
-<div class="testimonial-card glass-card rounded-2xl p-6 flex flex-col shrink-0 w-[85%] sm:w-[400px] snap-start" data-reveal="up">
+<div class="testimonial-card glass-card rounded-2xl p-6 flex flex-col w-full h-full" data-reveal="up">
     <div class="flex items-center gap-0.5 mb-4">
         @for ($i = 1; $i <= 5; $i++)
             <svg class="w-4 h-4 {{ $testimonial->rating >= $i ? 'text-amber-400' : 'text-slate-600' }}" fill="currentColor" viewBox="0 0 24 24">

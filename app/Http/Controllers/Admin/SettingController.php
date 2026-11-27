@@ -22,6 +22,7 @@ class SettingController extends Controller
             'signature_image' => Setting::get('signature_image', ''),
             'favicon' => Setting::get('favicon', ''),
             'hero_words' => Setting::get('hero_words', ''),
+            'show_theme_toggle' => Setting::get('show_theme_toggle', '0'),
             'session_lifetime' => Setting::get('session_lifetime', '120'),
         ];
 
@@ -47,6 +48,8 @@ class SettingController extends Controller
             }
             $settings['favicon'] = $request->file('settings.favicon')->store('settings', 'public');
         }
+
+        $settings['show_theme_toggle'] = $request->boolean('settings.show_theme_toggle') ? '1' : '0';
 
         Setting::setMany($settings);
 

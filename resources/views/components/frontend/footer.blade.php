@@ -29,6 +29,7 @@
     $hasSocials = ! empty($socialIcons);
 
     $signatureUrl = App\Models\Setting::imageUrl('signature_image');
+    $footerText = App\Models\Setting::get('footer_text', '');
 @endphp
 
 <footer class="border-t border-white/5 bg-slate-950 mt-24">
@@ -63,8 +64,6 @@
             <div>
                 <h4 class="text-white font-semibold mb-4">Quick Links</h4>
                 <ul class="space-y-2 text-sm">
-                    <li><a href="{{ route('home') }}" class="text-slate-400 hover:text-white transition-colors">Home</a></li>
-                    <li><a href="{{ route('about') }}" class="text-slate-400 hover:text-white transition-colors">About Me</a></li>
                     <li><a href="{{ route('projects.index') }}" class="text-slate-400 hover:text-white transition-colors">Projects</a></li>
                     <li><a href="{{ route('clients.index') }}" class="text-slate-400 hover:text-white transition-colors">Clients</a></li>
                     <li><a href="{{ route('home') . '#services' }}" class="text-slate-400 hover:text-white transition-colors">Services</a></li>
@@ -77,7 +76,7 @@
                 <ul class="space-y-2 text-sm">
                     <li><a href="{{ route('blog.index') }}" class="text-slate-400 hover:text-white transition-colors">Blog</a></li>
                     <li><a href="{{ route('faq') }}" class="text-slate-400 hover:text-white transition-colors">FAQ</a></li>
-                    <li><a href="{{ route('pages.show', 'terms') }}" class="text-slate-400 hover:text-white transition-colors">Terms</a></li>
+                    <li><a href="{{ route('pages.show', 'terms') }}" class="text-slate-400 hover:text-white transition-colors">Terms &amp; Conditions</a></li>
                 </ul>
             </div>
 
@@ -109,7 +108,7 @@
         </div>
 
         <div class="mt-12 pt-8 border-t border-white/5 text-center text-sm text-slate-500">
-            &copy; {{ date('Y') }} {{ $settings['site_title'] ?? config('app.name') }}. {{ $settings['footer_text'] ?? 'All rights reserved.' }}
+            &copy; {{ now(config('app.display_timezone'))->year }} {{ $settings['site_title'] ?? config('app.name') }}@if (filled($footerText)) . {{ $footerText }}@endif
         </div>
     </div>
 </footer>

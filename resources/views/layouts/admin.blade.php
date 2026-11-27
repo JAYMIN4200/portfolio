@@ -197,10 +197,10 @@
                                 Logout
                             </button>
                         </form>
-                        @if (auth()->user()->last_login_at)
+                        @if (session('previous_login_at'))
                             <div class="px-4 py-2.5 border-t border-slate-100">
                                 <p class="text-xs text-slate-400 font-medium">Last Login</p>
-                                <p class="text-sm font-semibold text-slate-700">{{ auth()->user()->last_login_at->format('M d, Y h:i A') }}</p>
+                                <p class="text-sm font-semibold text-slate-700">{{ \Carbon\Carbon::parse(session('previous_login_at'), config('app.timezone'))->timezone(config('app.display_timezone'))->format('M d, Y h:i A') }}</p>
                             </div>
                         @endif
                     </div>

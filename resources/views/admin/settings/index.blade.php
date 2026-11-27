@@ -23,8 +23,20 @@
                     <x-form.input name="settings[site_tagline]" label="Tagline" :value="$settings['site_tagline'] ?? ''" placeholder="Full-Stack Developer & Designer" />
                 </div>
                 <x-form.textarea name="settings[site_description]" label="Description" :rows="3" :value="$settings['site_description'] ?? ''" placeholder="A short description of yourself and what you do..." />
-                <x-form.input name="settings[footer_text]" label="Footer Text" :value="$settings['footer_text'] ?? ''" placeholder="All rights reserved." />
+                <x-form.input name="settings[footer_text]" label="Footer Text" :value="$settings['footer_text'] ?? ''" placeholder="All rights reserved." hint="Shown after the site name in the footer. Leave empty to hide it." />
             </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-6 mb-6">
+            <h2 class="text-lg font-semibold text-slate-800 mb-4">Appearance</h2>
+            <label class="inline-flex items-center gap-3 cursor-pointer">
+                <input type="checkbox" name="settings[show_theme_toggle]" value="1"
+                    @checked((string) old('settings.show_theme_toggle', $settings['show_theme_toggle'] ?? '0') === '1')
+                    class="peer sr-only">
+                <span class="relative w-11 h-6 rounded-full bg-slate-300 transition-colors peer-checked:bg-indigo-600 after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5 after:content-['']"></span>
+                <span class="text-sm font-medium text-slate-700">Show dark/light theme toggle on the public site</span>
+            </label>
+            <p class="text-xs text-slate-400 mt-2">Off by default. Turn on to let visitors switch themes from the header.</p>
         </div>
 
         <div class="bg-white rounded-xl border border-slate-200 p-6 mb-6">

@@ -15,12 +15,16 @@ class TrackVisit
     {
         if ($request->isMethod('GET') && $request->path() === '/') {
             try {
-                Visit::create([
-                    'path' => $request->path(),
-                    'ip_hash' => hash('sha256', $request->ip() ?? 'unknown'),
-                    'user_agent' => Str::limit($request->userAgent() ?? '', 190),
-                    'visit_date' => now()->toDateString(),
-                ]);
+                Visit::firstOrCreate(
+                    [
+                        'ip_hash' => hash('sha256', $request->ip() ?? 'unknown'),
+                        'visit_date' => now()->toDateString(),
+                    ],
+                    [
+                        'path' => $request->path(),
+                        'user_agent' => Str::limit($request->userAgent() ?? '', 190),
+                    ]
+                );
             } catch (\Throwable $e) {
                 Log::warning('Failed to track visit: '.$e->getMessage());
             }

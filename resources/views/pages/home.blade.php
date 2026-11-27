@@ -219,9 +219,9 @@
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </button>
 
-            <div data-testimonial-track data-stagger class="flex gap-6 overflow-x-auto snap-x snap-mandatory pb-2 no-scrollbar scroll-smooth">
+            <div data-testimonial-track data-stagger class="flex items-stretch gap-6 overflow-x-auto snap-x snap-mandatory pb-2 no-scrollbar scroll-smooth">
                 @foreach ($testimonials as $testimonial)
-                    <div class="snap-start shrink-0 w-full sm:w-[380px]">
+                    <div class="flex w-full sm:w-[380px] shrink-0 snap-start">
                         <x-frontend.testimonial-card :testimonial="$testimonial" />
                     </div>
                 @endforeach

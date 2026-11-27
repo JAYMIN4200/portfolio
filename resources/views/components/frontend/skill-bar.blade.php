@@ -1,7 +1,7 @@
 @props(['skill'])
 
 <div class="glass-card rounded-xl p-5 hover-slide-left" data-reveal="up">
-    <div class="flex items-center justify-between mb-3">
+    <div class="flex items-center justify-between {{ $skill->proficiency > 0 ? 'mb-3' : '' }}">
         <div class="flex items-center gap-3">
             @if ($skill->icon)
                 <img src="{{ $skill->icon }}" alt="{{ $skill->name }}" class="w-8 h-8 object-contain" loading="lazy">
@@ -12,10 +12,14 @@
             @endif
             <h4 class="text-white font-semibold">{{ $skill->name }}</h4>
         </div>
-        <span class="text-sm font-semibold text-primary-400">{{ $skill->proficiency }}%</span>
+        @if ($skill->proficiency > 0)
+            <span class="text-sm font-semibold text-primary-400">{{ $skill->proficiency }}%</span>
+        @endif
     </div>
-    <div class="h-2 rounded-full bg-white/5 overflow-hidden">
-        <div class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-purple-500"
-             data-skill-bar data-target-width="{{ $skill->proficiency }}" style="--target-width: {{ $skill->proficiency }}%"></div>
-    </div>
+    @if ($skill->proficiency > 0)
+        <div class="h-2 rounded-full bg-white/5 overflow-hidden">
+            <div class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-purple-500"
+                 data-skill-bar data-target-width="{{ $skill->proficiency }}" style="--target-width: {{ $skill->proficiency }}%"></div>
+        </div>
+    @endif
 </div>
