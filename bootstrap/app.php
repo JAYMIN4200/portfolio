@@ -8,7 +8,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 
-return Application::configure(basePath: dirname(__DIR__))
+$app = Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
@@ -29,3 +29,13 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
     })->create();
+
+// On shared hosts the app can live in a subfolder of the document root while
+// the compiled assets stay in the real web root. Point public_path() there so
+// Vite's manifest and uploaded images are found from the same place.
+$sharedPublicPath = dirname(dirname(__DIR__));
+if (is_file($sharedPublicPath.'/build/manifest.json')) {
+    $app->usePublicPath($sharedPublicPath);
+}
+
+return $app;
