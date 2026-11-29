@@ -241,7 +241,7 @@
                 <h2 class="text-3xl md:text-4xl font-bold text-white tracking-tight mb-3">Stay in the loop</h2>
                 <p class="text-slate-400 max-w-xl mx-auto mb-8">Subscribe to my newsletter for updates on new projects, tutorials and insights. No spam, ever.</p>
                 <div>
-                    <form method="POST" action="{{ route('newsletter.subscribe') }}" data-newsletter-form data-validate data-validate-messages='@json((new \App\Http\Requests\NewsletterRequest)->messages())' data-validate-error-class="newsletter-field-error mt-3 text-sm text-red-400" class="max-w-md mx-auto flex flex-col sm:flex-row gap-3">
+                    <form method="POST" action="{{ route('newsletter.subscribe') }}" data-newsletter-form data-validate data-validate-error-timeout="3000" data-validate-messages='@json((new \App\Http\Requests\NewsletterRequest)->messages())' data-validate-error-class="newsletter-field-error mt-3 text-sm text-red-400" class="max-w-md mx-auto flex flex-col sm:flex-row gap-3">
                         @csrf
                         <x-form.field name="email" field-class="flex-1">
                             <input type="email" name="email" required placeholder="you@example.com" data-validate-error-slot="[data-newsletter-error]" class="form-input">
@@ -271,6 +271,22 @@
         document.addEventListener('DOMContentLoaded', () => {
             const newsletterForm = document.querySelector('[data-newsletter-form]');
             if (newsletterForm) {
+                const emailInput = newsletterForm.querySelector('input[name="email"]');
+                const successMessage = document.querySelector('[data-newsletter-message]');
+                let errorTimer = null;
+                const hideNewsletterError = () => {
+                    if (errorTimer) clearTimeout(errorTimer);
+                    const errEl = document.querySelector('[data-newsletter-error]');
+                    if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+                    emailInput?.classList.remove('border-red-400/60');
+                };
+                newsletterForm.addEventListener('input', () => {
+                    successMessage?.classList.add('hidden');
+                    emailInput?.classList.remove('border-red-400/60');
+                });
+                newsletterForm.querySelector('button[type="submit"]')?.addEventListener('click', () => {
+                    successMessage?.classList.add('hidden');
+                });
                 newsletterForm.addEventListener('submit', async (e) => {
                     e.preventDefault();
                     const btn = newsletterForm.querySelector('button[type="submit"]');
@@ -291,22 +307,22 @@
                         try { data = await response.json(); } catch (err) { data = null; }
                         if (data && data.success) {
                             newsletterForm.reset();
-                            const errEl = document.querySelector('[data-newsletter-error]');
-                            if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
-                            const msg = document.querySelector('[data-newsletter-message]');
-                            msg?.classList.remove('hidden');
-                            setTimeout(() => msg?.classList.add('hidden'), 4000);
+                            hideNewsletterError();
+                            successMessage?.classList.remove('hidden');
+                            setTimeout(() => successMessage?.classList.add('hidden'), 4000);
                         } else if (data && data.errors) {
+                            hideNewsletterError();
+                            successMessage?.classList.add('hidden');
                             const errEl = document.querySelector('[data-newsletter-error]');
-                            const input = newsletterForm.querySelector('input[name="email"]');
                             const first = Object.values(data.errors).flat()[0];
                             if (errEl && first) {
                                 errEl.textContent = first;
                                 errEl.classList.remove('hidden');
+                                errorTimer = setTimeout(hideNewsletterError, 3000);
                             }
-                            if (input) {
-                                input.classList.add('border-red-400/60');
-                                input.focus();
+                            if (emailInput) {
+                                emailInput.classList.add('border-red-400/60');
+                                emailInput.focus({ preventScroll: true });
                             }
                         } else {
                             window.location.reload();

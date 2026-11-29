@@ -8,6 +8,27 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     var activeSlots = [];
+    var slotTimers = new Map();
+
+    function hideSlot(slot) {
+        if (!slot) return;
+        var timer = slotTimers.get(slot);
+        if (timer) {
+            clearTimeout(timer);
+            slotTimers.delete(slot);
+        }
+        slot.textContent = '';
+        slot.classList.add('hidden');
+    }
+
+    function hideSlotLater(slot, delay) {
+        if (!slot || !delay || delay <= 0) return;
+        var timer = slotTimers.get(slot);
+        if (timer) clearTimeout(timer);
+        slotTimers.set(slot, setTimeout(function () {
+            hideSlot(slot);
+        }, delay));
+    }
 
     function messagesFor(form) {
         var raw = form.getAttribute('data-validate-messages') || '{}';
@@ -73,8 +94,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
         activeSlots.forEach(function (slot) {
             if (!slot.form || slot.form === form) {
-                slot.textContent = '';
-                slot.classList.add('hidden');
+                hideSlot(slot);
             }
         });
         activeSlots = [];
@@ -86,6 +106,8 @@ document.addEventListener('DOMContentLoaded', function () {
             slot.textContent = message;
             slot.classList.remove('hidden');
             activeSlots.push(slot);
+            var timeout = parseInt(field.form && field.form.getAttribute('data-validate-error-timeout'), 10);
+            hideSlotLater(slot, isNaN(timeout) ? 0 : timeout);
             return;
         }
         var err = document.createElement('p');
@@ -103,8 +125,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!form) return;
         var slot = errorSlotFor(field);
         if (slot) {
-            slot.textContent = '';
-            slot.classList.add('hidden');
+            hideSlot(slot);
             return;
         }
         var err = insertionHost(field).nextElementSibling;
@@ -120,8 +141,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!form) return;
         var slot = errorSlotFor(field);
         if (slot) {
-            slot.textContent = '';
-            slot.classList.add('hidden');
+            hideSlot(slot);
             return;
         }
         var err = insertionHost(field).nextElementSibling;
@@ -156,7 +176,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (firstInvalid) {
             e.preventDefault();
             e.stopImmediatePropagation();
-            firstInvalid.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            firstInvalid.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         }
     }, true);
 });
